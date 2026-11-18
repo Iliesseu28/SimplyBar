@@ -30,13 +30,14 @@ struct KeepAwakeTests {
     }
 
     @Test func widgetShowsTheAppsWord() throws {
-        let status = KeepAwakeStatus(isActive: true, end: start.addingTimeInterval(1_800), keepsDisplayOn: false)
+        // The end stays inside SharedStore.freshness (15 min), or the payload is stale and resolve returns nil.
+        let status = KeepAwakeStatus(isActive: true, end: start.addingTimeInterval(600), keepsDisplayOn: false)
         let payload = WidgetPayload(date: start, keepAwake: status)
         let state = try #require(KeepAwakeWidgetState.resolve(payload: payload, request: nil, now: start.addingTimeInterval(60)))
         #expect(state.isActive && !state.isPending)
         #expect(state.end == status.end && state.date == start)
         // Past the end the widget turns off by itself, before the app says so.
-        let later = try #require(KeepAwakeWidgetState.resolve(payload: payload, request: nil, now: start.addingTimeInterval(1_800)))
+        let later = try #require(KeepAwakeWidgetState.resolve(payload: payload, request: nil, now: start.addingTimeInterval(600)))
         #expect(!later.isActive && later.end == nil)
     }
 
